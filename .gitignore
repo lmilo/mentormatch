@@ -1,0 +1,24 @@
+# Entorno
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Django
+*.log
+db.sqlite3
+
+# Variables de entorno (NUNCA commitear)
+.env
+
+# Modelo entrenado (se genera con `python manage.py train`)
+*.pkl
+
+# Editor / SO
+.DS_Store
+.idea/
+.vscode/
