@@ -1,0 +1,17 @@
+# Infraestructura declarada. La base de datos vive en Neon (el Postgres gratuito
+# de Render expira a los 30 dias), asi que aqui no se declara.
+services:
+  - type: web
+    name: mentormatch
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    branch: main
+    healthCheckPath: /api/salud/
+    envVars:
+      # Cadena de conexion de Neon, con ?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
