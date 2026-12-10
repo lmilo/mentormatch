@@ -1,0 +1,23 @@
+{% extends 'matchmaking/base.html' %}
+{% block titulo %}Aprendices{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Aprendices</h1><p class="muted">{{ aprendices|length }} registrados. Abre uno para ver sus mejores mentores.</p></div>
+  <a class="boton" href="{% url 'aprendiz_nuevo' %}"><svg aria-hidden="true"><use href="#i-mas"/></svg>Nuevo aprendiz</a>
+</div>
+{% if aprendices %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Nombre</th><th>Objetivo</th><th class="der">Experiencia</th><th>Mentor</th></tr></thead>
+  <tbody>
+  {% for a in aprendices %}
+    <tr>
+      <td><a href="{% url 'aprendiz_detalle' a.pk %}">{{ a.nombre }}</a></td>
+      <td class="muted">{{ a.objetivo|default:"-" }}</td>
+      <td class="der num">{{ a.anios_experiencia }} a.</td>
+      <td>{% if a.asignacion %}{{ a.asignacion.mentor.nombre }}{% else %}<span class="etiqueta neutra">Sin asignar</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="tarjeta vacio">No hay aprendices. Registra uno o corre <code>python manage.py seed_data</code>.</div>{% endif %}
+{% endblock %}

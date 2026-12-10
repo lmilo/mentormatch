@@ -1,0 +1,48 @@
+{% extends 'matchmaking/base.html' %}
+{% block titulo %}Panel{% endblock %}
+{% block contenido %}
+<section class="heroe">
+  <h1>Asigna cada aprendiz al mentor<br>que más probablemente le sirva.</h1>
+  <p>Un modelo entrenable puntua cada par mentor y aprendiz, explica que pesó en cada recomendación
+     y reparte a todos respetando los cupos. Aprende de las valoraciones de las sesiones.</p>
+  <div class="acciones">
+    {% if primer_aprendiz %}
+    <a class="boton" href="{% url 'aprendiz_detalle' primer_aprendiz.pk %}">Ver recomendaciones de {{ primer_aprendiz.nombre }}
+      <svg aria-hidden="true"><use href="#i-flecha"/></svg></a>
+    {% endif %}
+    <a class="boton sec" href="{% url 'asignacion' %}">Asignar a todos</a>
+  </div>
+</section>
+
+<section class="rejilla c3" aria-label="Resumen">
+  <div class="tarjeta"><div class="cifra num">{{ n_mentores }}</div><div class="cifra-et">mentores</div></div>
+  <div class="tarjeta"><div class="cifra num">{{ n_aprendices }}</div><div class="cifra-et">aprendices ({{ n_asignados }} con mentor)</div></div>
+  <div class="tarjeta"><div class="cifra num">{{ n_valoraciones }}</div><div class="cifra-et">valoraciones de sesiones</div></div>
+</section>
+
+<section class="rejilla c2" style="margin-top: var(--s5)">
+  <div class="tarjeta">
+    <h2>Cómo se usa</h2>
+    <ol class="pasos">
+      <li><div><strong>Registra</strong><br><span class="muted">Mentores con lo que ofrecen y cupo; aprendices con lo que buscan.</span></div></li>
+      <li><div><strong>Revisa el top-3</strong><br><span class="muted">Cada recomendación muestra que categorias sumaron y cuales restaron.</span></div></li>
+      <li><div><strong>Asigna a todos</strong><br><span class="muted">El reparto óptimo respeta el cupo de cada mentor.</span></div></li>
+      <li><div><strong>Valora y reentrena</strong><br><span class="muted">Cada sesión calificada se vuelve una etiqueta nueva para el modelo.</span></div></li>
+    </ol>
+  </div>
+  <div class="tarjeta">
+    <h2>Modelo activo</h2>
+    {% if version %}
+      <dl class="datos">
+        <dt>Versión</dt><dd class="num">{{ version.id }}</dd>
+        <dt>Muestras</dt><dd class="num">{{ version.n_muestras }}</dd>
+        <dt>ROC-AUC</dt><dd class="num">{{ version.metricas.modelo.roc_auc }} <span class="muted">frente a {{ version.metricas.baseline_cobertura.roc_auc }} de la regla ingenua</span></dd>
+        <dt>Precisión@3</dt><dd class="num">{{ version.metricas.modelo.precision_at_3 }}</dd>
+      </dl>
+      <p style="margin-top: var(--s4)"><a href="{% url 'modelo' %}">Ver evaluación completa</a></p>
+    {% else %}
+      <p class="muted">Aún no hay modelo. Se entrena solo al pedir la primera recomendación.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

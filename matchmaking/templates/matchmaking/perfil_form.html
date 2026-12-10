@@ -1,0 +1,50 @@
+{% extends 'matchmaking/base.html' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="tarjeta" novalidate>
+  {% csrf_token %}
+  <div class="campo"><label for="id_nombre">Nombre</label>
+    <input type="text" id="id_nombre" name="nombre" value="{{ form.nombre.value|default:'' }}" required>
+    {% for e in form.nombre.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+  <div class="campo"><label for="id_anios">Años de experiencia</label>
+    <input type="number" id="id_anios" name="anios_experiencia" min="0" max="50" value="{{ form.anios_experiencia.value|default:'' }}" required>
+    {% for e in form.anios_experiencia.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+  {% if es_mentor %}
+  <div class="campo"><label for="id_cupo">Cupo de aprendices</label>
+    <input type="number" id="id_cupo" name="cupo" min="1" max="10" value="{{ form.cupo.value|default:2 }}" required>
+    {% for e in form.cupo.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>
+  {% else %}
+  <div class="campo"><label for="id_objetivo">Objetivo</label>
+    <input type="text" id="id_objetivo" name="objetivo" value="{{ form.objetivo.value|default:'' }}" maxlength="200"></div>
+  {% endif %}
+
+  <fieldset class="campo" style="border:0;padding:0;margin:0 0 var(--s5)">
+    <legend class="etq" style="font-weight:600;margin-bottom:var(--s2)">{% if es_mentor %}Habilidades que ofrece{% else %}Habilidades que busca{% endif %}</legend>
+    {% for area, items in skills_por_area %}
+    <div class="area"><span class="etq">{{ area }}</span>
+      <div class="opciones">{% for s in items %}<label class="opcion"><input type="checkbox" name="{{ campo_skills }}" value="{{ s.pk }}" {% if s.pk|stringformat:"s" in sel_skills %}checked{% endif %}><span>{{ s.nombre }}</span></label>{% endfor %}</div>
+    </div>{% endfor %}
+    {% if es_mentor %}{% for e in form.habilidades.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    {% else %}{% for e in form.habilidades_buscadas.errors %}<div class="error">{{ e }}</div>{% endfor %}{% endif %}
+  </fieldset>
+
+  <fieldset class="campo" style="border:0;padding:0;margin:0 0 var(--s5)">
+    <legend class="etq" style="font-weight:600;margin-bottom:var(--s2)">Disponibilidad semanal</legend>
+    <div class="horario">
+      <span></span>{% for d in rejilla.dias %}<span class="cab">{{ d }}</span>{% endfor %}
+      {% for fila in rejilla.filas %}<span class="small muted">{{ fila.franja }}</span>
+        {% for celda in fila.celdas %}<label class="opcion"><input type="checkbox" name="horarios" value="{{ celda }}" {% if celda in sel_horarios %}checked{% endif %} aria-label="{{ celda }}"><span aria-hidden="true">&nbsp;</span></label>{% endfor %}
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <div class="campo"><span class="etq">Idiomas</span>
+    <div class="opciones">{% for clave, nombre in idiomas %}<label class="opcion"><input type="checkbox" name="idiomas" value="{{ clave }}" {% if clave in sel_idiomas %}checked{% endif %}><span>{{ nombre }}</span></label>{% endfor %}</div></div>
+  <div class="campo"><span class="etq">Estilo de mentoría</span>
+    <div class="opciones">{% for clave, nombre in estilos %}<label class="opcion"><input type="checkbox" name="estilos" value="{{ clave }}" {% if clave in sel_estilos %}checked{% endif %}><span>{{ nombre }}</span></label>{% endfor %}</div></div>
+
+  <div class="acciones"><button class="boton" type="submit">Guardar</button>
+    <a class="boton sec" href="{% if es_mentor %}{% url 'mentores' %}{% else %}{% url 'aprendices' %}{% endif %}">Cancelar</a></div>
+</form>
+{% endblock %}

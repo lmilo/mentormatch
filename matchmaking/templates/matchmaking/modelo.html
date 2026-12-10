@@ -1,0 +1,52 @@
+{% extends 'matchmaking/base.html' %}
+{% block titulo %}Modelo{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Modelo</h1><p class="muted">Regresión logística sobre features de afinidad, evaluada contra baselines.</p></div>
+  <form method="post">{% csrf_token %}<button class="boton" type="submit"><svg aria-hidden="true"><use href="#i-ciclo"/></svg>Reentrenar con las valoraciones actuales</button></form>
+</div>
+{% if error %}<p class="aviso" role="alert">{{ error }}</p>{% endif %}
+
+{% if version %}
+{% with m=version.metricas %}
+<div class="rejilla c2">
+  <section class="tarjeta">
+    <h2>Frente a los baselines</h2>
+    <p class="muted small">Sobre {{ m.n_test }} valoraciones de aprendices que el modelo no vio al entrenar (split por aprendiz).</p>
+    <div class="grupo-metrica"><h3>ROC-AUC</h3>
+      <div class="metrica modelo"><span>Modelo</span><div class="pista"><span style="width: {% widthratio m.modelo.roc_auc 1 100 %}%"></span></div><span class="num">{{ m.modelo.roc_auc }}</span></div>
+      <div class="metrica"><span>Solo cobertura</span><div class="pista"><span style="width: {% widthratio m.baseline_cobertura.roc_auc 1 100 %}%"></span></div><span class="num">{{ m.baseline_cobertura.roc_auc }}</span></div>
+      <div class="metrica"><span>Aleatorio</span><div class="pista"><span style="width: {% widthratio m.baseline_aleatorio.roc_auc 1 100 %}%"></span></div><span class="num">{{ m.baseline_aleatorio.roc_auc }}</span></div></div>
+    <div class="grupo-metrica"><h3>PR-AUC</h3>
+      <div class="metrica modelo"><span>Modelo</span><div class="pista"><span style="width: {% widthratio m.modelo.pr_auc 1 100 %}%"></span></div><span class="num">{{ m.modelo.pr_auc }}</span></div>
+      <div class="metrica"><span>Solo cobertura</span><div class="pista"><span style="width: {% widthratio m.baseline_cobertura.pr_auc 1 100 %}%"></span></div><span class="num">{{ m.baseline_cobertura.pr_auc }}</span></div>
+      <div class="metrica"><span>Aleatorio</span><div class="pista"><span style="width: {% widthratio m.baseline_aleatorio.pr_auc 1 100 %}%"></span></div><span class="num">{{ m.baseline_aleatorio.pr_auc }}</span></div></div>
+    <div class="grupo-metrica"><h3>Precisión@3</h3>
+      <div class="metrica modelo"><span>Modelo</span><div class="pista"><span style="width: {% widthratio m.modelo.precision_at_3 1 100 %}%"></span></div><span class="num">{{ m.modelo.precision_at_3 }}</span></div>
+      <div class="metrica"><span>Solo cobertura</span><div class="pista"><span style="width: {% widthratio m.baseline_cobertura.precision_at_3 1 100 %}%"></span></div><span class="num">{{ m.baseline_cobertura.precision_at_3 }}</span></div>
+      <div class="metrica"><span>Aleatorio</span><div class="pista"><span style="width: {% widthratio m.baseline_aleatorio.precision_at_3 1 100 %}%"></span></div><span class="num">{{ m.baseline_aleatorio.precision_at_3 }}</span></div></div>
+    <p class="small muted">Brier del modelo: <span class="num">{{ m.modelo.brier }}</span> (menor es mejor). Tasa de exito en test: <span class="num">{{ m.tasa_exito_test }}</span>.</p>
+  </section>
+  <section class="tarjeta">
+    <h2>Versión {{ version.id }}</h2>
+    <dl class="datos"><dt>Entrenada</dt><dd>{{ version.creada|date:"j M Y, H:i" }}</dd>
+      <dt>Muestras</dt><dd class="num">{{ version.n_muestras }}</dd><dt>Semilla</dt><dd class="num">{{ version.semilla }}</dd></dl>
+    <h3 style="margin-top: var(--s5)">Coeficientes (variables estandarizadas)</h3>
+    <ul class="contrib">{% for nombre, c in version.coeficientes.items %}
+      <li><div class="contrib-fila"><span>{{ nombre }}</span><span class="contrib-valor num {% if c >= 0 %}pos{% else %}neg{% endif %}">{{ c }}</span></div></li>{% endfor %}</ul>
+    <p class="small muted" style="margin-top: var(--s4)">Los datos son sintéticos: las valoraciones salen de pesos ocultos más ruido, y el modelo debe recuperarlos. Con datos reales las métricas serían otras.</p>
+  </section>
+</div>
+{% endwith %}
+{% if historial|length > 1 %}
+<h2 style="margin-top: var(--s6)">Historial</h2>
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Versión</th><th>Fecha</th><th class="der">Muestras</th><th class="der">ROC-AUC</th></tr></thead>
+  <tbody>{% for v in historial %}<tr><td class="num">{{ v.id }}{% if v.id == version.id %} <span class="etiqueta">activa</span>{% endif %}</td>
+    <td>{{ v.creada|date:"j M Y, H:i" }}</td><td class="der num">{{ v.n_muestras }}</td><td class="der num">{{ v.metricas.modelo.roc_auc }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% else %}
+<div class="tarjeta vacio">Aún no hay un modelo entrenado. Pulsa «Reentrenar».</div>
+{% endif %}
+{% endblock %}

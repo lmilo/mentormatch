@@ -1,0 +1,14 @@
+{% extends 'matchmaking/base.html' %}
+{% block titulo %}Asignación{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Asignación</h1>
+    <p class="muted">El reparto maximiza la probabilidad total de exito respetando el cupo de cada mentor.</p></div>
+  <form class="acciones" hx-post="{% url 'asignacion' %}" hx-target="#tabla-asignacion" hx-swap="innerHTML" hx-indicator="#estado-asignacion">
+    <button class="boton" name="accion" value="asignar" type="submit">Asignar pendientes</button>
+    <button class="boton sec" name="accion" value="reiniciar" type="submit"><svg aria-hidden="true"><use href="#i-ciclo"/></svg>Reasignar todo</button>
+  </form>
+</div>
+<p id="estado-asignacion" class="cargando htmx-indicator small" role="status">Calculando el reparto…</p>
+<div id="tabla-asignacion" aria-live="polite">{% include 'matchmaking/_asignacion_tabla.html' %}</div>
+{% endblock %}

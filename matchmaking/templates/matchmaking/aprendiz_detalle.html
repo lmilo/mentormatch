@@ -1,0 +1,39 @@
+{% extends 'matchmaking/base.html' %}
+{% block titulo %}{{ aprendiz.nombre }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <p class="small"><a href="{% url 'aprendices' %}">Aprendices</a> / {{ aprendiz.nombre }}</p>
+    <h1>{{ aprendiz.nombre }}</h1>
+    <p class="muted">{{ aprendiz.objetivo|default:"Sin objetivo declarado" }} · {{ aprendiz.anios_experiencia }} años de experiencia</p>
+  </div>
+  <div>
+    {% if aprendiz.asignacion %}<span class="etiqueta">Mentor: {{ aprendiz.asignacion.mentor.nombre }}</span>
+    {% else %}<span class="etiqueta neutra">Sin mentor asignado</span>{% endif %}
+  </div>
+</div>
+
+<section class="tarjeta" style="margin-bottom: var(--s5)">
+  <h3>Busca</h3>
+  <div class="opciones">{% for s in aprendiz.habilidades_buscadas.all %}<span class="etiqueta">{{ s.nombre }}</span>{% endfor %}</div>
+</section>
+
+<h2>Mejores mentores</h2>
+<div id="matches" hx-get="{% url 'aprendiz_matches' aprendiz.pk %}" hx-trigger="load" hx-swap="innerHTML">
+  <p class="cargando" role="status">Calculando recomendaciones…</p>
+</div>
+
+{% if aprendiz.asignacion %}
+<section class="tarjeta" style="margin-top: var(--s6)">
+  <h2>Valorar la sesión con {{ aprendiz.asignacion.mentor.nombre }}</h2>
+  <p class="muted">Cada valoración alimenta el siguiente entrenamiento: 4 o 5 cuenta como sesión exitosa.</p>
+  <form hx-post="{% url 'aprendiz_valorar' aprendiz.pk %}" hx-target="#resultado-valoracion" hx-swap="innerHTML">
+    <div class="opciones" role="radiogroup" aria-label="Puntaje">
+      {% for n in "12345" %}<label class="opcion"><input type="radio" name="puntaje" value="{{ n }}" required><span>{{ n }}</span></label>{% endfor %}
+    </div>
+    <div class="acciones" style="margin-top: var(--s4)"><button class="boton" type="submit">Guardar valoración</button></div>
+  </form>
+  <div id="resultado-valoracion" style="margin-top: var(--s3)" aria-live="polite"></div>
+</section>
+{% endif %}
+{% endblock %}

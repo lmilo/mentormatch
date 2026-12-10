@@ -1,0 +1,13 @@
+{% if error %}<p class="aviso" role="alert">{{ error }}</p>{% endif %}
+{% if resultado %}<p class="aviso ok" role="status">Se asignaron {{ resultado.asignados }} aprendices
+  (probabilidad total {{ resultado.suma_probabilidad }}). Quedaron {{ resultado.sin_asignar }} sin asignar por falta de cupo o por baja probabilidad.</p>{% endif %}
+<p class="muted small">{{ asignaciones|length }} asignados · {{ pendientes }} pendientes</p>
+{% if asignaciones %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Aprendiz</th><th>Mentor</th><th class="der">Probabilidad</th></tr></thead>
+  <tbody>{% for a in asignaciones %}
+    <tr><td><a href="{% url 'aprendiz_detalle' a.aprendiz_id %}">{{ a.aprendiz.nombre }}</a></td><td>{{ a.mentor.nombre }}</td>
+      <td class="der num">{% widthratio a.probabilidad 1 100 %}%</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<div class="tarjeta vacio">Aún no hay asignaciones. Pulsa «Asignar pendientes».</div>{% endif %}

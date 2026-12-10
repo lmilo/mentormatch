@@ -1,0 +1,42 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}MentorMatch{% endblock %} · MentorMatch</title>
+  <meta name="description" content="Empareja mentores y aprendices con un modelo entrenable que explica cada recomendación.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='8' fill='none' stroke='%230b5d5b' stroke-width='3'/%3E%3Ccircle cx='21' cy='16' r='8' fill='none' stroke='%230b5d5b' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'matchmaking/app.css' %}">
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-marca" viewBox="0 0 32 32"><circle cx="11" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="21" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-ciclo" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<header class="cabecera">
+  <div class="cabecera-in">
+    <a class="marca" href="{% url 'panel' %}"><svg aria-hidden="true"><use href="#i-marca"/></svg>MentorMatch</a>
+    <nav class="nav" aria-label="Principal">
+      {% with ruta=request.resolver_match.url_name %}
+      <a href="{% url 'panel' %}" {% if ruta == 'panel' %}aria-current="page"{% endif %}>Panel</a>
+      <a href="{% url 'aprendices' %}" {% if 'aprendiz' in ruta %}aria-current="page"{% endif %}>Aprendices</a>
+      <a href="{% url 'mentores' %}" {% if 'mentor' in ruta %}aria-current="page"{% endif %}>Mentores</a>
+      <a href="{% url 'asignacion' %}" {% if ruta == 'asignacion' %}aria-current="page"{% endif %}>Asignación</a>
+      <a href="{% url 'modelo' %}" {% if ruta == 'modelo' %}aria-current="page"{% endif %}>Modelo</a>
+      {% endwith %}
+    </nav>
+  </div>
+</header>
+<main id="contenido">
+  {% if messages %}<ul class="mensajes">{% for m in messages %}<li class="aviso ok" role="status">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% block contenido %}{% endblock %}
+</main>
+<footer class="pie">
+  Todos los datos son sintéticos. MentorMatch nació como un ejercicio de clase sobre matching entre personas;
+  <a href="https://github.com/lmilo/IA-matching">el código y la historia están en GitHub</a>.
+</footer>
+</body>
+</html>

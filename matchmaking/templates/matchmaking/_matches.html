@@ -1,0 +1,26 @@
+<p class="leyenda">
+  <span>Cada barra es cuanto sumó (derecha) o restó (izquierda) esa categoria frente a un par promedio.</span>
+</p>
+<div class="rejilla c3">
+{% for r in ranking %}
+  <article class="match" aria-label="Mentor {{ r.mentor.nombre }}">
+    <div class="puesto">Puesto {{ forloop.counter }}</div>
+    <div class="match-cab">
+      <h3 style="margin:0">{{ r.mentor.nombre }}</h3>
+      <div class="match-prob num" title="Probabilidad estimada de una sesión exitosa">{% widthratio r.probabilidad 1 100 %}%</div>
+    </div>
+    <p class="small" style="margin:0 0 var(--s4)">{% if not r.libres %}<span class="etiqueta alerta">Sin cupo</span>{% else %}<span class="muted">Cupos libres: <span class="num">{{ r.libres }}</span> de <span class="num">{{ r.mentor.cupo }}</span></span>{% endif %}</p>
+    <ul class="contrib">
+      {% for e in r.explicacion|slice:":5" %}
+      <li>
+        <div class="contrib-fila"><span>{{ e.etiqueta }}</span>
+          <span class="contrib-valor num {% if e.positiva %}pos{% else %}neg{% endif %}">{% if e.positiva %}+{% else %}−{% endif %}{{ e.contribucion|floatformat:2|cut:"-" }}</span></div>
+        <div class="barra" aria-hidden="true"><span class="{% if e.positiva %}pos{% else %}neg{% endif %}" style="width: {% widthratio e.ancho 2 1 %}%"></span></div>
+      </li>
+      {% endfor %}
+    </ul>
+  </article>
+{% empty %}
+  <div class="tarjeta vacio">No hay mentores con cupo disponible.</div>
+{% endfor %}
+</div>

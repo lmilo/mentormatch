@@ -1,0 +1,24 @@
+{% extends 'matchmaking/base.html' %}
+{% block titulo %}Mentores{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Mentores</h1><p class="muted">{{ mentores|length }} registrados con su carga actual.</p></div>
+  <a class="boton" href="{% url 'mentor_nuevo' %}"><svg aria-hidden="true"><use href="#i-mas"/></svg>Nuevo mentor</a>
+</div>
+{% if mentores %}
+<div class="tabla-envoltura"><table>
+  <thead><tr><th>Nombre</th><th class="der">Experiencia</th><th>Habilidades</th><th>Carga</th></tr></thead>
+  <tbody>
+  {% for m in mentores %}
+    <tr>
+      <td>{{ m.nombre }}</td>
+      <td class="der num">{{ m.anios_experiencia }} a.</td>
+      <td>{% for s in m.habilidades.all|slice:":4" %}<span class="etiqueta neutra">{{ s.nombre }}</span> {% endfor %}</td>
+      <td><div class="progreso" role="img" aria-label="{{ m.carga_actual }} de {{ m.cupo }} cupos"><span style="width: {% widthratio m.carga_actual m.cupo 100 %}%"></span></div>
+        <span class="small muted num">{{ m.carga_actual }} de {{ m.cupo }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="tarjeta vacio">No hay mentores.</div>{% endif %}
+{% endblock %}
