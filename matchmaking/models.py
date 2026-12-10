@@ -1,68 +1,117 @@
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+# Franjas semanales: dia-franja. 5 dias x 3 franjas = 15 posibles horarios.
+DIAS = ['lun', 'mar', 'mie', 'jue', 'vie']
+FRANJAS = ['man', 'tar', 'noc']
+HORARIOS = [f'{d}-{f}' for d in DIAS for f in FRANJAS]
+IDIOMAS = ['es', 'en', 'pt']
+ESTILOS = ['practico', 'teorico', 'estructurado', 'informal']
 
-class Preference(models.Model):
-    """Preferencia de un catálogo categorizado (ej. Música: Rock).
 
-    Permite que una persona tenga varias preferencias por categoría, en lugar
-    de un único valor por campo como en el modelo original del ejercicio.
-    """
+class Skill(models.Model):
+    """Habilidad del catalogo. El mentor la ofrece; el aprendiz la busca."""
 
-    class Category(models.TextChoices):
-        MUSICA = 'musica', 'Música'
-        DEPORTE = 'deporte', 'Deporte'
-        HOBBY = 'hobby', 'Hobby'
-        MASCOTA = 'mascota', 'Mascota'
-        INTERES = 'interes', 'Interés'
-        PERSONALIDAD = 'personalidad', 'Personalidad'
+    class Area(models.TextChoices):
+        BACKEND = 'backend', 'Backend'
+        FRONTEND = 'frontend', 'Frontend'
+        DATOS = 'datos', 'Datos e IA'
+        DEVOPS = 'devops', 'DevOps'
+        CARRERA = 'carrera', 'Carrera'
 
-    categoria = models.CharField(max_length=20, choices=Category.choices)
+    area = models.CharField(max_length=20, choices=Area.choices)
     nombre = models.CharField(max_length=80)
 
     class Meta:
-        unique_together = ('categoria', 'nombre')
-        ordering = ['categoria', 'nombre']
-
-    def __str__(self):
-        return f'{self.get_categoria_display()}: {self.nombre}'
-
-
-class Person(models.Model):
-    nombre = models.CharField(max_length=120)
-    edad = models.PositiveIntegerField()
-    preferencias = models.ManyToManyField(
-        Preference,
-        related_name='personas',
-        blank=True,
-    )
+        constraints = [
+            models.UniqueConstraint(fields=['area', 'nombre'], name='skill_unica_por_area'),
+        ]
+        ordering = ['area', 'nombre']
 
     def __str__(self):
         return self.nombre
 
-    def preferencias_por_categoria(self, categoria):
-        """Devuelve el conjunto de nombres de preferencias de una categoría."""
-        return set(
-            self.preferencias.filter(categoria=categoria)
-            .values_list('nombre', flat=True)
-        )
 
+class Perfil(models.Model):
+    """Campos comunes de mentores y aprendices."""
 
-class MatchTraining(models.Model):
-    """Fila del dataset de entrenamiento (un par de personas).
+    nombre = models.CharField(max_length=120)
+    anios_experiencia = models.PositiveSmallIntegerField(
+        validators=[MaxValueValidator(50)],
+    )
+    horarios = models.JSONField(default=list, blank=True)
+    idiomas = models.JSONField(default=list, blank=True)
+    estilos = models.JSONField(default=list, blank=True)
 
-    A diferencia del ejercicio base, las features de afinidad ya no son binarias
-    (0/1 por igualdad exacta) sino similitudes de Jaccard continuas en [0, 1],
-    lo que aporta mucha más señal al modelo.
-    """
-
-    edad_diff = models.IntegerField()
-    sim_musica = models.FloatField()
-    sim_deporte = models.FloatField()
-    sim_hobby = models.FloatField()
-    sim_mascota = models.FloatField()
-    sim_interes = models.FloatField()
-    sim_personalidad = models.FloatField()
-    match = models.IntegerField()
+    class Meta:
+        abstract = True
+        ordering = ['nombre']
 
     def __str__(self):
-        return f'MatchTraining #{self.pk} (match={self.match})'
+        return self.nombre
+
+
+class Mentor(Perfil):
+    habilidades = models.ManyToManyField(Skill, related_name='mentores', blank=True)
+    cupo = models.PositiveSmallIntegerField(
+        default=2, validators=[MinValueValidator(1), MaxValueValidator(10)],
+    )
+
+
+class Aprendiz(Perfil):
+    habilidades_buscadas = models.ManyToManyField(Skill, related_name='aprendices', blank=True)
+    objetivo = models.CharField(max_length=200, blank=True)
+
+    class Meta(Perfil.Meta):
+        verbose_name_plural = 'aprendices'
+
+
+class Asignacion(models.Model):
+    """Mentor asignado a un aprendiz. Un aprendiz tiene como maximo un mentor."""
+
+    aprendiz = models.OneToOneField(Aprendiz, on_delete=models.CASCADE, related_name='asignacion')
+    mentor = models.ForeignKey(Mentor, on_delete=models.CASCADE, related_name='asignaciones')
+    probabilidad = models.FloatField()
+    creada = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name_plural = 'asignaciones'
+
+
+class Valoracion(models.Model):
+    """Feedback de una sesion: es la etiqueta de entrenamiento del modelo.
+
+    Guarda las features como estaban al momento de la sesion, para que el
+    reentrenamiento no dependa del estado actual de los perfiles.
+    """
+
+    aprendiz = models.ForeignKey(Aprendiz, on_delete=models.CASCADE, related_name='valoraciones')
+    mentor = models.ForeignKey(Mentor, on_delete=models.CASCADE, related_name='valoraciones')
+    features = models.JSONField()
+    puntaje = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+    )
+    creada = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name_plural = 'valoraciones'
+
+    @property
+    def exito(self) -> int:
+        return int(self.puntaje >= 4)
+
+
+class ModelVersion(models.Model):
+    """Modelo entrenado. El binario vive en la base porque el disco de Render
+    es efimero: asi sobrevive a los despliegues y queda historial."""
+
+    creada = models.DateTimeField(auto_now_add=True)
+    artefacto = models.BinaryField()
+    metricas = models.JSONField()
+    coeficientes = models.JSONField()
+    n_muestras = models.PositiveIntegerField()
+    semilla = models.PositiveIntegerField()
+    activo = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['-creada']
