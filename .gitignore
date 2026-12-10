@@ -22,3 +22,14 @@ db.sqlite3
 .DS_Store
 .idea/
 .vscode/
+
+# Runbook local de la skill napkin, no compartir
+.claude/napkin.md
+
+# Capturas y caches
+.playwright-mcp/
+.pytest_cache/
+.ruff_cache/
+staticfiles/
+*.joblib
+*.sqlite3
